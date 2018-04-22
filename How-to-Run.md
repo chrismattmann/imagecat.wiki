@@ -1,5 +1,12 @@
-Observing what's going on
-=========================
+## Running ImageCat
+
+1. `cd $OODT_HOME/data/staging`
+2. Add the absolute paths of all images (one image path per line) in `$OODT_HOME/data/staging/roxy-image-list-jpg-nonzero.txt`
+3. `source bin/imagecatenv.sh`
+4. `./bin/chunker`
+
+## Observing what's going on
+
 ImageCat runs 2 Solr deployments, and a full stack OODT Deployment. 
 The URLs are below:
 
@@ -33,8 +40,8 @@ Apr 15, 2015 9:18:29 PM org.apache.oodt.commons.io.LoggerOutputStream flush
 In the Solr Tomcat logs. This is normal, since sometimes the JpegParser will fail 
 to parse the image.
 
-Chunk Files
-===========
+## Chunk Files
+
 
 The overall workflow is as follows:
 

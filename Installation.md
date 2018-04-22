@@ -9,6 +9,7 @@
 7. `./start.sh`
 8. `source bin/imagecatenv.sh`
 9. `./bin/chunker`
+10. See the wiki on [how to run ImageCat](https://github.com/chrismattmann/imagecat/wiki/How-to-Run).  
 
 Useful Environment Variables
 ============================

@@ -4,12 +4,12 @@
 2. `git clone https://github.com/chrismattmann/imagecat.git`
 3. `cd imagecat/auto && chmod +x install.sh`
 4. `./install.sh` and wait for a install to finish
-5. `cd ../../deploy`
-6. Add the absolute paths of all images (one image path per line) in data/staging/roxy-image-list-jpg-nonzero.txt
-7. `./start.sh`
-8. `source bin/imagecatenv.sh`
-9. `./bin/chunker`
-10. See the wiki on [how to run ImageCat](https://github.com/chrismattmann/imagecat/wiki/How-to-Run).  
+
+## Start 
+1. `cd ../../deploy`
+2. Add the absolute paths of all images (one image path per line) in data/staging/roxy-image-list-jpg-nonzero.txt
+3. `./start.sh`
+4. See the wiki on [how to run ImageCat](https://github.com/chrismattmann/imagecat/wiki/How-to-Run).  
 
 Useful Environment Variables
 ============================

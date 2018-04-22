@@ -1,3 +1,7 @@
+## Pre-Requisites
+
+1. See [Pre-Requisites](http://github.com/chrismattmann/imagecat/wiki/Pre-Requisites).
+
 ## Build 
 
 1. Navigate to desired location for imagecat

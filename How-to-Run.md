@@ -7,4 +7,4 @@
 
 Then see [Interacting with ImageCat](https://github.com/chrismattmann/imagecat/wiki/Interacting-with-ImageCat).
 
-You can also [check for failed ingestions](https://github.com/chrismattmann/imagecat/wiki/Check for Failed Ingestions).
+You can also [check for failed ingestions](https://github.com/chrismattmann/imagecat/wiki/Check-for-Failed-Ingestions).

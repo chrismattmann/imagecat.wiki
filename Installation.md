@@ -9,7 +9,6 @@
 7. `./start.sh`
 8. `source bin/imagecatenv.sh`
 9. `./bin/chunker`
-10. #win
 
 Useful Environment Variables
 ============================

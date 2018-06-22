@@ -30,7 +30,7 @@ With a running docker container you can now add images to the images dir: `/imag
 
 ## Ingesting Images
 
-1. `docker exec -it <CONTAINER ID> bash`
+1. `docker exec -it <IMAGECAT CONTAINER ID> bash`
 2. `cd /deploy/data/staging && find /images -name "*" -print >> roxy-image-list-jpg-nonzero.txt`<br/>
    if you notice after this that images aren't being ingested, you may have an old Docker image pulled. You can 
    use this workaround:

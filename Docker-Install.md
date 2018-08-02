@@ -8,7 +8,7 @@ Docker >= 1.9
 
 ## Building
 
-    docker build -f Dockerfile -t nasajplmemex/imagecat .
+    docker build --no-cache  -f Dockerfile -t nasajplmemex/imagecat .
 
 ## Starting
 You should set the environment variable ```IMAGECAT_IMAGE_PATH``` and the container will start a SimpleHTTPServer on port 9241, for example:

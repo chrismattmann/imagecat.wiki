@@ -1,48 +1,38 @@
-## Pre-Requisites
+## Build
 
-1. See [Pre-Requisites](http://github.com/chrismattmann/imagecat/wiki/Pre-Requisites).
+Mnemosyne 1.11.0 must already be in the local Maven repo.
 
-## Build 
-
-1. Navigate to desired location for imagecat
-2. `git clone https://github.com/chrismattmann/imagecat.git`
-3. `cd imagecat/auto && chmod +x install.sh`
-4. `./install.sh` and wait for a install to finish
-
-## Start 
-1. `cd ../../deploy`
-2. Add the absolute paths of all images (one image path per line) in data/staging/roxy-image-list-jpg-nonzero.txt
-3. `./start.sh`
-4. See the wiki on [how to run ImageCat](https://github.com/chrismattmann/imagecat/wiki/How-to-Run).  
-
-Useful Environment Variables
-============================
-The following environment variables are used in ImageCat. Set them in ~/.tcshrc or ~/.bashrc.
-
-```
-setenv JAVA_HOME `readlink -f /usr/bin/java | sed "s:bin/java::"`
-setenv OODT_HOME ~/path_to_deploy_directory 
-setenv GANGLIA_URL http://zipper.jpl.nasa.gov/ganglia/
-setenv FILEMGR_URL http://localhost:9000
-setenv WORKFLOW_URL http://localhost:9001
-setenv RESMGR_URL http://localhost:9002
-setenv WORKFLOW_HOME $OODT_HOME/workflow
-setenv FILEMGR_HOME $OODT_HOME/filemgr
-setenv PGE_ROOT $OODT_HOME/pge
-setenv PCS_HOME $OODT_HOME/pcs
-setenv FMPROD_HOME $OODT_HOME/tomcat/webapps/fmprod/WEB-INF/classes/
+```bash
+git clone https://github.com/chrismattmann/imagecat.git
+cd imagecat
+mvn -B package
+tar xzf distribution/target/oodt-distribution-0.1-bin.tar.gz
+cd <unpacked>
+export IMAGECAT_HOME=$PWD
+export OODT_HOME=$IMAGECAT_HOME
+bin/imagecat-setup
 ```
 
-Or, if you're using bash, set `~/.bash_profile` (Mac) or `~/.bashrc`, or with zsh, `~/.zshrc`:
+`auto/install.sh` still does the same Maven package + unpack into `../deploy`. Prefer the commands above if you already have a live tree.
 
-```
-export OODT_HOME=~/path_to_deploy_directory 
-...
+## Ports
+
+Defaults (a dedicated box): File Manager **9000**, Workflow **9001**, Resource Manager **9002**, Tomcat **8080**, Solr **8983**.
+
+If DRAT (or anything else) already owns 9000/9001, set `FILEMGR_PORT` / `WORKFLOW_PORT` / `RESMGR_PORT` in `bin/setenv.sh` before start. The CHIPOTLE live stack uses **9100 / 9101 / 9102**.
+
+`OODT_HOME` must be set to the unpack directory. PGE job dirs and the Lucene instance repo are `[OODT_HOME]/data/...`.
+
+## Start
+
+```bash
+bin/oodt start
 ```
 
-*NOTE* 
-- Mac OS X users may need to use a different value for JAVA_HOME because the Java installation that is found by the above command does not necessarily contain the bin/java folder layout.  If that's the case, then try a path along the lines of: (your jdk version may vary)
-```
-setenv JAVA_HOME /Library/Java/JavaVirtualMachines/jdk1.8.0_51.jdk/Contents/Home
-```
-- Please ensure that `OODT_HOME`, `FILEMGR_URL`, `WORKFLOW_URL`, `RESMGR_URL` are all set to the above values without fail.
+That starts File Manager, Workflow Manager, Resource Manager, Tomcat 9, and Solr 10 (own Jetty, not a war).
+
+- OPSUI: http://localhost:8080/opsui/
+- Solr OCR: http://localhost:8983/solr/imagecat
+- Solr FM catalog: http://localhost:8983/solr/oodt-fm
+
+Then see [How to Run](How-to-Run).

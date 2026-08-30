@@ -1,60 +1,35 @@
-## Observing what's going on
+## URLs
 
-ImageCat runs 2 Solr deployments, and a full stack OODT Deployment. 
-The URLs are below:
+ImageCat is one Solr 10 process (two cores) plus Mnemosyne Avro File Manager / Workflow / Resource Manager and Tomcat 9 for the webapps.
 
-* http://localhost:8081/solr/#/imagecatdev - [Solr4.10.3-fork](https://issues.apache.org/jira/browse/SOLR-7139) Core where SolrCell runs for Image extraction.
-* http://localhost:8081/solr/#/imagecatoodt - [Solr4.10.3-fork](https://issues.apache.org/jira/browse/SOLR-7139) Core where OODT's file catalog is, home to ChunkFiles representing a 50k-sized slice of full file paths from the original file list.
-* http://localhost:8080/opsui/ - [Apache OODT OPSUI](https://cwiki.apache.org/confluence/display/OODT/Quick+Start+for+PCS+OPSUI) cockpit to observe ingestion of ChunkFiles, and jobs for ingesting into SolrCell
-* http://localhost:8080/pcs/services/health/report - [Apache OODT PCS REST Services](https://cwiki.apache.org/confluence/display/OODT/OODT+REST+Services) showing system health and provenance.
+| What | URL |
+| --- | --- |
+| Vue OPSUI | http://localhost:8080/opsui/ |
+| PCS health | http://localhost:8080/pcs/services/health/report |
+| Workflow instances | http://localhost:8080/pcs/services/workflow/instances?status=ALL&page=1 |
+| IngestInPlace only | http://localhost:8080/pcs/services/workflow/instances?status=ALL&page=1&workflow=urn:memex:IngestInPlaceWorkflow |
+| Solr OCR core | http://localhost:8983/solr/imagecat |
+| Solr File Manager catalog | http://localhost:8983/solr/oodt-fm |
 
-The recommended way to see what's going on is to check the OPSUI, and
-then periodically examine $OODT_HOME/data/jobs/crawl/*/logs (where the ingest
-into SolrCell jobs are executing). By default ImageCat uses 8 ingest processes
-that can run 8 parallel ingests into SolrCell at a time, with 24 jobs on deck
-in the Resource Manager waiting to get in.
+On the CHIPOTLE live box, File Manager / Workflow / Resource Manager are **9100 / 9101 / 9102** so they do not collide with DRAT on 9000/9001.
 
-Each directory in $OODT_HOME/data/jobs/crawl/ is an independent, fully detached
-job that can be executed independent of OODT to ingest 50K image files into 
-SolrCell and to perform TesesractOCR and EXIF metadata extraction.
+The old Wicket OPSUI, Solr-in-Tomcat on 8081, `imagecatdev` / `imagecatoodt` cores, and Solr Cell `/update/extract` are gone.
 
-Note that sometimes images will fail to ingest, e.g., with a message such
-as:
+## Job dirs
 
-```
-INFO: on.SolrException: org.apache.tika.exception.TikaException: TIKA-198: Illegal IOException from org.apache.tika.parser.jpeg.JpegParser@5c0bae4a
-OUTPUT:         at org.apache.solr.handler.extraction.ExtractingDocumentLoader.load(ExtractingDocumentLoader.java:225)
-OUTPUT:         at org.apache.solr.handler.ContentStreamHandlerBase.handleRequestBody(ContentStreamHandlerBase.java:74)
-OUTPUT:         at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:135)
-OUTPUT:         at org.apache.solr.core.RequestHandler
-Apr 15, 2015 9:18:29 PM org.apache.oodt.commons.io.LoggerOutputStream flush
-```
+Each PGE run is a directory you can re-execute:
 
-In the Solr Tomcat logs. This is normal, since sometimes the JpegParser will fail 
-to parse the image.
+- Chunker: `$OODT_HOME/data/jobs/chunker/<millis>/`
+- IngestInPlace (OCR): `$OODT_HOME/data/jobs/crawl/<millis>/`  
+  Watch `logs/IngestInPlace.*.log` for `Indexed: N  Failed: 0`.
+- Optional re-OCR task: `$OODT_HOME/data/jobs/ocr/<millis>/`
 
-## Chunk Files
+Chunk files themselves land in `$OODT_HOME/data/archive/chunks/<n>/filelist_chunk_n.txt` and are cataloged as **ChunkList**. The images are **not** copied into the archive; OCR reads the original paths.
 
+## Flow
 
-The overall workflow is as follows:
+1. `bin/chunker` → dynWorkflow `urn:memex:Chunker` → `chunk_file.py`.
+2. PGE crawler ingests each chunk as ChunkList, action `TriggerPostIngestWorkflow` sends event `ChunkListIngest`.
+3. That event starts `urn:memex:IngestInPlaceWorkflow` → `imagecat-ocr.py` → Solr `imagecat`.
 
-1. OODT starts with the original large file that contains *full file paths*. It
-then chunks this file into sizeof(file) / 
-$OODT_HOME/workflow/policy/tasks.xml[urn:id:memex:Chunker/ChunkSize] sized files.
-
-2. Each resultant _ChunkFile_ is then ingested into OODT, by the 
-OODT crawler, which triggers the OODT workflow manager to process
-a job called _IngestInPlace_.
-
-3. Each _IngestInPlace_ job grabs its ingested _ChunkFile_ (stored in
-$OODT_HOME/data/archive/chunks/) and then runs it through
-$OODT_HOME/bin/solrcell_ingest which sends the 50k full file paths to 
-http://localhost:8081/solr/imagecatdev/extract (the 
-[ExtractingRequestHandler](https://wiki.apache.org/solr/ExtractingRequestHandler)).
-
-4. 8 IngestInPlace jobs can run at a time.
-
-5. You can watch http://localhost:8081/solr/imagecatdev build up while it's
-going on. This will happen sporadically b/c $OODT_HOME/bin/solrcell_ingest
-ingests all 50k files in memory, and then sends a commit at the end for
-efficiency (resulting in 50k * 8 files every ~30-40 minutes).
+OPSUI Instances always shows the dyn Chunker run *and* IngestInPlace. An empty Instances page means chunker was never fired (for example OCR was run by hand against Solr).

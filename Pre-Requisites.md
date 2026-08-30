@@ -1,14 +1,16 @@
-## Shell Pre-Requisites
-Some programs used by ImageCat require the use of the [/bin/tcsh](https://en.wikipedia.org/wiki/Tcsh)
-shell. You can usually install it on Linux via:
+## Software
 
-1. yum install tcsh; or
-2. apt-get install tcsh
+- JDK 21
+- Maven 3.9+
+- Python 3.10+
+- Mnemosyne 1.11.0 installed (`mvn install` from a Mnemosyne checkout, or on Maven Central)
 
-## Python Pre-Requisites
-1. pip install xmlrpclib (which comes default in python 2.7)
-2. pip install solrpy
+## Python OCR env
 
-## Other Pre-Requisites
-1. Maven 3.x
-2. Tesseract - use this [guide](http://wiki.apache.org/tika/TikaOCR)
+`bin/imagecat-setup` creates `$IMAGECAT_HOME/.venv` and installs `requirements.txt` (pysolr, `transformers>=4.40,<5`, sentencepiece, torch). TrOCR is `microsoft/trocr-base-printed`; Donut is `naver-clova-ix/donut-base`.
+
+Tesseract, Python 2.7, `xmlrpclib`, and `solrpy` are not used.
+
+## Shell
+
+`/bin/bash` is enough. tcsh is not required.

@@ -17,11 +17,12 @@ $OODT_HOME/bin/chunker $OODT_HOME/data/staging/image-list.txt
 
 `bin/chunker` submits a **dynamic workflow** whose only task is `urn:memex:Chunker`. That PGE splits the list (default 50 000 paths per chunk), ingests each `filelist_chunk_N.txt` as product type **ChunkList**, and the crawler action `TriggerPostIngestWorkflow` fires event `ChunkListIngest` → **IngestInPlace**.
 
-IngestInPlace is a three-task workflow:
+IngestInPlace is a four-task workflow:
 
 1. `urn:memex:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (TrOCR by default) into Solr core `imagecat`.
-2. `urn:memex:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
-3. `urn:memex:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).
+2. `urn:memex:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values already in Solr (`python -m server.meta`). Writes `jaccard_keys_f` / `jaccard_vals_f`.
+3. `urn:memex:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
+4. `urn:memex:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).
 
 `IMAGE_SPACE_HOME` is set from `setenv.sh`. Scripts skip if `imagespace/server` is missing.
 
@@ -33,19 +34,19 @@ If `data/archive/chunks/0/filelist_chunk_0.txt` already exists (one image path p
 
 ```bash
 $OODT_HOME/workflow/bin/wmgr-client --url $WORKFLOW_URL --operation --dynWorkflow \
-  --taskIds urn:memex:IngestInPlaceTask urn:memex:IndexImageSpace urn:memex:IndexImageSpaceFgBg \
+  --taskIds urn:memex:IngestInPlaceTask urn:memex:IndexMetadataJaccard urn:memex:IndexImageSpace urn:memex:IndexImageSpaceFgBg \
   --metaData --key Filename filelist_chunk_0.txt --key ChunkNum 0
 ```
 
-`--taskIds` is a **list**: do not quote the three ids as one string.
+`--taskIds` is a **list**: do not quote the ids as one string.
 
 ## What you should see
 
 In OPSUI → Instances (http://localhost:8080/opsui/#status):
 
 1. A **Dynamic Workflow-… / Chunker** instance going QUEUED → STARTED → FINISHED (if you used `bin/chunker`).
-2. An **IngestInPlace** instance per chunk (`productName` = `filelist_chunk_0.txt`) that runs OCR, then CLIP, then fg/bg.
-3. While a PGE is executing, status **PGE EXEC** (W1) and a **progress bar** from `JobDir/.progress` (`ocr N/total`, then `encoded`, then `split` / `fg CLIP` / `bg CLIP`).
+2. An **IngestInPlace** instance per chunk (`productName` = `filelist_chunk_0.txt`) that runs OCR, then metadata Jaccard, then CLIP, then fg/bg.
+3. While a PGE is executing, status **PGE EXEC** (W1) and a **progress bar** from `JobDir/.progress` (`ocr N/total`, then `jaccard`, then `encoded`, then `split` / `fg CLIP` / `bg CLIP`).
 
 Catalog → **ChunkList** `numProducts` increments. Solr `imagecat` `numFound` grows (OCR posts in batches of 32, so Solr lags the OCR bar by up to 32). CLIP/fg/bg files land under `$OODT_HOME/data/imagespace/`.
 

@@ -15,14 +15,14 @@ find /path/to/images -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
 $OODT_HOME/bin/chunker $OODT_HOME/data/staging/image-list.txt
 ```
 
-`bin/chunker` submits a **dynamic workflow** whose only task is `urn:memex:Chunker`. That PGE splits the list (default 50 000 paths per chunk), ingests each `filelist_chunk_N.txt` as product type **ChunkList**, and the crawler action `TriggerPostIngestWorkflow` fires event `ChunkListIngest` → **IngestInPlace**.
+`bin/chunker` submits a **dynamic workflow** whose only task is `urn:imagecat:Chunker`. That PGE splits the list (default 50 000 paths per chunk), ingests each `filelist_chunk_N.txt` as product type **ChunkList**, and the crawler action `TriggerPostIngestWorkflow` fires event `ChunkListIngest` → **IngestInPlace**.
 
 IngestInPlace is a four-task workflow:
 
-1. `urn:memex:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (`--model paddle` / RapidOCR by default) into Solr core `imagecat`. `--model trocr` and `--model donut` remain as options (`OcrModel` on the task).
-2. `urn:memex:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values already in Solr (`python -m server.meta`). Writes `jaccard_keys_f` / `jaccard_vals_f`.
-3. `urn:memex:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
-4. `urn:memex:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).
+1. `urn:imagecat:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (`--model paddle` / RapidOCR by default) into Solr core `imagecat`. `--model trocr` and `--model donut` remain as options (`OcrModel` on the task).
+2. `urn:imagecat:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values already in Solr (`python -m server.meta`). Writes `jaccard_keys_f` / `jaccard_vals_f`.
+3. `urn:imagecat:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
+4. `urn:imagecat:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).
 
 `IMAGE_SPACE_HOME` is set from `setenv.sh`. Scripts skip if `imagespace/server` is missing.
 
@@ -34,7 +34,7 @@ If `data/archive/chunks/0/filelist_chunk_0.txt` already exists (one image path p
 
 ```bash
 $OODT_HOME/workflow/bin/wmgr-client --url $WORKFLOW_URL --operation --dynWorkflow \
-  --taskIds urn:memex:IngestInPlaceTask urn:memex:IndexMetadataJaccard urn:memex:IndexImageSpace urn:memex:IndexImageSpaceFgBg \
+  --taskIds urn:imagecat:IngestInPlaceTask urn:imagecat:IndexMetadataJaccard urn:imagecat:IndexImageSpace urn:imagecat:IndexImageSpaceFgBg \
   --metaData --key Filename filelist_chunk_0.txt --key ChunkNum 0
 ```
 

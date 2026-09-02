@@ -4,4 +4,4 @@ If a chunk's OCR pass misses paths (spaces in filenames used to do this; the Pyt
 $OODT_HOME/bin/check_failed
 ```
 
-That submits `urn:memex:CheckFailedTask`. It compares ChunkList paths against Solr `imagecat` and writes `*_missing.txt` chunks for whatever is still out, then those ingest like any other chunk.
+That submits `urn:imagecat:CheckFailedTask`. It compares ChunkList paths against Solr `imagecat` and writes `*_missing.txt` chunks for whatever is still out, then those ingest like any other chunk.

@@ -8,7 +8,7 @@ ImageCat is one Solr 10 process (two cores) plus Mnemosyne Avro File Manager / W
 | ImageSpace | http://127.0.0.1:8090/ |
 | PCS health | http://localhost:8080/pcs/services/health/report |
 | Workflow instances | http://localhost:8080/pcs/services/workflow/instances?status=ALL&page=1 |
-| IngestInPlace only | http://localhost:8080/pcs/services/workflow/instances?status=ALL&page=1&workflow=urn:memex:IngestInPlaceWorkflow |
+| IngestInPlace only | http://localhost:8080/pcs/services/workflow/instances?status=ALL&page=1&workflow=urn:imagecat:IngestInPlaceWorkflow |
 | Solr OCR core | http://localhost:8983/solr/imagecat |
 | Solr File Manager catalog | http://localhost:8983/solr/oodt-fm |
 
@@ -39,8 +39,8 @@ Chunk files themselves land in `$OODT_HOME/data/archive/chunks/<n>/filelist_chun
 
 ## Flow
 
-1. `bin/chunker` → dynWorkflow `urn:memex:Chunker` → `chunk_file.py`.
+1. `bin/chunker` → dynWorkflow `urn:imagecat:Chunker` → `chunk_file.py`.
 2. PGE crawler ingests each chunk as ChunkList, action `TriggerPostIngestWorkflow` sends event `ChunkListIngest`.
-3. That event starts `urn:memex:IngestInPlaceWorkflow`: OCR → metadata Jaccard → CLIP → fg/bg.
+3. That event starts `urn:imagecat:IngestInPlaceWorkflow`: OCR → metadata Jaccard → CLIP → fg/bg.
 
 OPSUI Instances always shows the dyn Chunker run *and* IngestInPlace. An empty Instances page means chunker was never fired (for example OCR was run by hand against Solr).

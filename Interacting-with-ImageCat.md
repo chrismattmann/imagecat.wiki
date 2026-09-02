@@ -12,13 +12,13 @@ ImageCat is one Solr 10 process (two cores) plus Mnemosyne Avro File Manager / W
 | Solr OCR core | http://localhost:8983/solr/imagecat |
 | Solr File Manager catalog | http://localhost:8983/solr/oodt-fm |
 
-On the CHIPOTLE live box, File Manager / Workflow / Resource Manager are **9100 / 9101 / 9102** so they do not collide with DRAT on 9000/9001. ImageSpace stays on **8090**.
+If another stack already owns 9000/9001, File Manager / Workflow / Resource Manager can move (e.g. **9100 / 9101 / 9102**). ImageSpace stays on **8090**. Git `bin/setenv.sh` defaults remain 9000.
 
 The old Wicket OPSUI, Solr-in-Tomcat on 8081, `imagecatdev` / `imagecatoodt` cores, and Solr Cell `/update/extract` are gone.
 
 ## ImageSpace
 
-Search `*` to browse. Type text for OCR / Tika. Click an EXIF value for a field filter (chips under the search box). **Similar** is CLIP; **FG** / **BG** are rembg+CLIP. IQR: mark tiles **+** (relevant) and **−** (not), then **Refine** — that fits a tiny Keras head on the CLIP vectors you already have. There is no separate IQR training job.
+Search `*` to browse. Type text for OCR / Tika (edismax on `ocr_text`, `caption`, and copy-field `text`). `ocr_text` uses Solr type `text_ocr`, so a URL overlay like `emmejihad.wordpress.com` hits `wordpress`. Click an EXIF value for a field filter (chips under the search box). **Similar** is CLIP; **FG** / **BG** are rembg+CLIP; **Keys** / **Vals** are Tika metadata Jaccard. IQR: mark tiles **+** (relevant) and **−** (not), then **Refine** — that fits a tiny Keras head on the CLIP vectors you already have. There is no separate IQR training job. Click a thumb to save it to the tray; hover (or tap) the **×** to drop it.
 
 Indexes: `$OODT_HOME/data/imagespace/{clip,fg,bg,thumbs}/`. After a CLIP job, ingest POSTs `/api/clip/reload` so 8090 picks up the new files without a restart.
 
@@ -41,6 +41,6 @@ Chunk files themselves land in `$OODT_HOME/data/archive/chunks/<n>/filelist_chun
 
 1. `bin/chunker` → dynWorkflow `urn:memex:Chunker` → `chunk_file.py`.
 2. PGE crawler ingests each chunk as ChunkList, action `TriggerPostIngestWorkflow` sends event `ChunkListIngest`.
-3. That event starts `urn:memex:IngestInPlaceWorkflow`: OCR → CLIP → fg/bg.
+3. That event starts `urn:memex:IngestInPlaceWorkflow`: OCR → metadata Jaccard → CLIP → fg/bg.
 
 OPSUI Instances always shows the dyn Chunker run *and* IngestInPlace. An empty Instances page means chunker was never fired (for example OCR was run by hand against Solr).

@@ -19,7 +19,7 @@ $OODT_HOME/bin/chunker $OODT_HOME/data/staging/image-list.txt
 
 IngestInPlace is a four-task workflow:
 
-1. `urn:memex:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (TrOCR by default) into Solr core `imagecat`.
+1. `urn:memex:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (`--model paddle` / RapidOCR by default) into Solr core `imagecat`. `--model trocr` and `--model donut` remain as options (`OcrModel` on the task).
 2. `urn:memex:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values already in Solr (`python -m server.meta`). Writes `jaccard_keys_f` / `jaccard_vals_f`.
 3. `urn:memex:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
 4. `urn:memex:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).

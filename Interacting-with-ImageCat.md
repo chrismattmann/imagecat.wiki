@@ -18,7 +18,7 @@ The old Wicket OPSUI, Solr-in-Tomcat on 8081, `imagecatdev` / `imagecatoodt` cor
 
 ## ImageSpace
 
-Search `*` to browse. Type text for OCR / Tika (edismax on `ocr_text`, `caption`, and copy-field `text`). `ocr_text` uses Solr type `text_ocr`, so a URL overlay like `emmejihad.wordpress.com` hits `wordpress`. Click an EXIF value for a field filter (chips under the search box). **Similar** is CLIP; **FG** / **BG** are rembg+CLIP; **Keys** / **Vals** are Tika metadata Jaccard. IQR: mark tiles **+** (relevant) and **−** (not), then **Refine** — that fits a tiny Keras head on the CLIP vectors you already have. There is no separate IQR training job. Click a thumb to save it to the tray; hover (or tap) the **×** to drop it.
+Search `*` to browse. Type text for OCR / Tika (edismax on `ocr_text`, `caption`, and copy-field `text`). `ocr_text` uses Solr type `text_ocr`, so a URL overlay like `emmejihad.wordpress.com` hits `wordpress`. Click an EXIF value for a field filter (chips under the search box). **Similar** is CLIP; **FG** / **BG** are rembg+CLIP; **Keys** / **Vals** are Tika metadata Jaccard. **Lens:** mark tiles **+** (yes) and **−** (no), then **Refine** — that fits a tiny Keras head on the CLIP vectors you already have. **Save as…** writes the head under `$OODT_HOME/data/imagespace/lenses/`; **Apply a lens…** scores the current catalog with it. Click a thumb to save it to the tray; hover (or tap) the **×** to drop it.
 
 Indexes: `$OODT_HOME/data/imagespace/{clip,fg,bg,thumbs}/`. After a CLIP job, ingest POSTs `/api/clip/reload` so 8090 picks up the new files without a restart.
 

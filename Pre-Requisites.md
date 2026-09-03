@@ -14,7 +14,7 @@
 - OCR (default): `rapidocr>=3`, `onnxruntime>=1.17` — Paddle PP-OCR detect-then-recognize
 - OCR (optional): `transformers>=4.40,<5`, sentencepiece, torch — TrOCR `microsoft/trocr-base-printed`, Donut `naver-clova-ix/donut-base`
 - ImageSpace API: FastAPI, uvicorn, numpy, faiss-cpu
-- IQR: Keras 3 on the **Torch** backend (same torch as CLIP — not TensorFlow)
+- Lens: Keras 3 on the **Torch** backend (same torch as CLIP — not TensorFlow)
 
 It also installs CLIP extras from `imagespace/requirements-embed.txt`, tries `rembg` + `onnxruntime` for fg/bg, and runs `npm ci && npm run build` in `imagespace/web`.
 

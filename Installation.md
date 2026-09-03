@@ -10,7 +10,7 @@ tar xzf distribution/target/oodt-distribution-0.1-bin.tar.gz
 cd <unpacked>
 export IMAGECAT_HOME=$PWD
 export OODT_HOME=$IMAGECAT_HOME
-bin/imagecat-setup          # .venv (OCR, CLIP, Keras IQR) + Vue build
+bin/imagecat-setup          # .venv (OCR, CLIP, Keras Lens) + Vue build
 ```
 
 `auto/install.sh` still does the same Maven package + unpack into `../deploy`. Prefer the commands above if you already have a live tree.

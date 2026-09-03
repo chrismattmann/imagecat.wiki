@@ -1,6 +1,8 @@
 If a chunk's OCR pass misses paths (spaces in filenames used to do this; the Python 3 OCR script handles them), run:
 
 ```bash
+$IMAGECAT_HOME/bin/imagecat check
+# or
 $OODT_HOME/bin/check_failed
 ```
 

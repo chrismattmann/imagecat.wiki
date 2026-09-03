@@ -1,53 +1,58 @@
-## Copy images locally, then chunk
-
-The File Manager catalogs **chunk files** (lists of paths). OCR reads those paths, so the images must exist where the list says they do. Copy a batch off the brick (or any archive) onto the machine, then build a one-path-per-line list.
+## Point ImageCat at folders of JPGs
 
 ```bash
 export IMAGECAT_HOME=/path/to/imagecat   # live tree
-export OODT_HOME=$IMAGECAT_HOME
-. $OODT_HOME/bin/setenv.sh               # ports, JAVA_HOME, .venv, IMAGE_SPACE_HOME
+. $IMAGECAT_HOME/bin/setenv.sh           # ports, JAVA_HOME, .venv
 
-mkdir -p $OODT_HOME/data/staging/images
-# JPGs only; skip PDFs. Keep subfolders if basenames collide.
-find /path/to/images -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) \
-  | sort > $OODT_HOME/data/staging/image-list.txt
-
-$OODT_HOME/bin/chunker $OODT_HOME/data/staging/image-list.txt
+$IMAGECAT_HOME/bin/imagecat start        # if it is not already up
+$IMAGECAT_HOME/bin/imagecat index /path/to/molly /path/to/ice
 ```
 
-`bin/chunker` submits a **dynamic workflow** whose only task is `urn:imagecat:Chunker`. That PGE splits the list (default 50 000 paths per chunk), ingests each `filelist_chunk_N.txt` as product type **ChunkList**, and the crawler action `TriggerPostIngestWorkflow` fires event `ChunkListIngest` → **IngestInPlace**.
+That is the whole ingest. `index` copies **JPG / JPEG** files into `$IMAGECAT_HOME/data/staging/images/<folder>/`, **keeps nested paths** (so duplicate `Pic 1.jpg` names survive), writes one path list, and submits Chunker → IngestInPlace:
 
-IngestInPlace is a four-task workflow:
+1. `urn:imagecat:IngestInPlaceTask` — Paddle/RapidOCR (`--model paddle`) into Solr `imagecat`. `--model trocr` and `--model donut` remain as task options.
+2. `urn:imagecat:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values (`jaccard_keys_f` / `jaccard_vals_f`).
+3. `urn:imagecat:IndexImageSpace` — incremental CLIP/FAISS.
+4. `urn:imagecat:IndexImageSpaceFgBg` — incremental fg/bg CLIP (needs rembg).
 
-1. `urn:imagecat:IngestInPlaceTask` — copies the chunk to a job dir and runs `pge/bin/imagecat-ocr/imagecat-ocr.py` (`--model paddle` / RapidOCR by default) into Solr core `imagecat`. `--model trocr` and `--model donut` remain as options (`OcrModel` on the task).
-2. `urn:imagecat:IndexMetadataJaccard` — golden-set Jaccard on Tika keys/values already in Solr (`python -m server.meta`). Writes `jaccard_keys_f` / `jaccard_vals_f`.
-3. `urn:imagecat:IndexImageSpace` — incremental CLIP/FAISS (`python -m server.embed --incremental`).
-4. `urn:imagecat:IndexImageSpaceFgBg` — incremental fg/bg CLIP (`python -m server.embed_fgbg --incremental`; needs rembg).
+It **adds** to the catalog. It does not reset. Pass every folder you want in this run; a later `index` of another folder appends.
 
-`IMAGE_SPACE_HOME` is set from `setenv.sh`. Scripts skip if `imagespace/server` is missing.
+`--no-wait` submits and returns so you can watch OPSUI yourself. Default is to wait and print `.progress`.
+
+JPGs only. Skip PDFs. Do not flatten trees whose basenames collide.
+
+```bash
+$IMAGECAT_HOME/bin/imagecat status
+```
+
+Solr counts, ImageSpace capabilities (search / similar / lens / fgbg / meta), and the current task.
 
 Do **not** `source bin/imagecatenv.sh` if `setenv.sh` already set the ports — the old helper used to force 9000/9001 and would talk to DRAT on a shared box.
 
-## Already have a chunk file
+## Low-level (still there)
 
-If `data/archive/chunks/0/filelist_chunk_0.txt` already exists (one image path per line):
+`bin/chunker` and `wmgr-client --dynWorkflow` still work if you already have a list of absolute paths:
 
 ```bash
-$OODT_HOME/workflow/bin/wmgr-client --url $WORKFLOW_URL --operation --dynWorkflow \
-  --taskIds urn:imagecat:IngestInPlaceTask urn:imagecat:IndexMetadataJaccard urn:imagecat:IndexImageSpace urn:imagecat:IndexImageSpaceFgBg \
-  --metaData --key Filename filelist_chunk_0.txt --key ChunkNum 0
+$IMAGECAT_HOME/bin/chunker $IMAGECAT_HOME/data/staging/image-list.txt
 ```
 
 `--taskIds` is a **list**: do not quote the ids as one string.
+
+```bash
+$IMAGECAT_HOME/workflow/bin/wmgr-client --url $WORKFLOW_URL --operation --dynWorkflow \
+  --taskIds urn:imagecat:IngestInPlaceTask urn:imagecat:IndexMetadataJaccard urn:imagecat:IndexImageSpace urn:imagecat:IndexImageSpaceFgBg \
+  --metaData --key Filename filelist_chunk_0.txt --key ChunkNum 0
+```
 
 ## What you should see
 
 In OPSUI → Instances (http://localhost:8080/opsui/#status):
 
-1. A **Dynamic Workflow-… / Chunker** instance going QUEUED → STARTED → FINISHED (if you used `bin/chunker`).
+1. A **Dynamic Workflow-… / Chunker** instance going QUEUED → STARTED → FINISHED.
 2. An **IngestInPlace** instance per chunk (`productName` = `filelist_chunk_0.txt`) that runs OCR, then metadata Jaccard, then CLIP, then fg/bg.
 3. While a PGE is executing, status **PGE EXEC** (W1) and a **progress bar** from `JobDir/.progress` (`ocr N/total`, then `jaccard`, then `encoded`, then `split` / `fg CLIP` / `bg CLIP`).
 
-Catalog → **ChunkList** `numProducts` increments. Solr `imagecat` `numFound` grows (OCR posts in batches of 32, so Solr lags the OCR bar by up to 32). CLIP/fg/bg files land under `$OODT_HOME/data/imagespace/`.
+Catalog → **ChunkList** `numProducts` increments. Solr `imagecat` `numFound` grows (OCR posts in batches of 32). CLIP/fg/bg files land under `$OODT_HOME/data/imagespace/`.
 
-Then see [Interacting with ImageCat](Interacting-with-ImageCat) and [Check for Failed Ingestions](Check-for-Failed-Ingestions).
+Then see [Interacting with ImageCat](Interacting-with-ImageCat), [Re-running](Re-running), and [Check for Failed Ingestions](Check-for-Failed-Ingestions).

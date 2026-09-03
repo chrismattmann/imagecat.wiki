@@ -1,3 +1,5 @@
+`bin/imagecat status` prints Solr counts, ImageSpace capabilities, and the current ingest task.
+
 ## URLs
 
 ImageCat is one Solr 10 process (two cores) plus Mnemosyne Avro File Manager / Workflow / Resource Manager, Tomcat 9 for the webapps, and ImageSpace as a FastAPI sidecar.

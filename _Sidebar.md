@@ -11,6 +11,7 @@
 - [Installation](Installation)
 - [How to Run](How-to-Run)
 - [Interacting with ImageCat](Interacting-with-ImageCat)
+- [Re-running](Re-running)
 
 ## Operate
 

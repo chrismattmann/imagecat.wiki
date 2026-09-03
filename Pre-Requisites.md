@@ -3,12 +3,12 @@
 - JDK 21
 - Maven 3.9+
 - Python 3.10+
-- Node.js / npm (for the ImageSpace Vue build in `bin/imagecat-setup`)
+- Node.js / npm (for the ImageSpace Vue build in `bin/imagecat setup`)
 - Mnemosyne 1.11.0 installed (`mvn install` from a Mnemosyne checkout, or on Maven Central)
 
 ## Python env
 
-`bin/imagecat-setup` creates `$IMAGECAT_HOME/.venv` and installs `requirements.txt`:
+`bin/imagecat setup` (same as `bin/imagecat-setup`) creates `$IMAGECAT_HOME/.venv` and installs `requirements.txt`:
 
 - Solr client: pysolr
 - OCR (default): `rapidocr>=3`, `onnxruntime>=1.17` — Paddle PP-OCR detect-then-recognize

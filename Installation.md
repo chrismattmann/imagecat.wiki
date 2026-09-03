@@ -10,7 +10,7 @@ tar xzf distribution/target/oodt-distribution-0.1-bin.tar.gz
 cd <unpacked>
 export IMAGECAT_HOME=$PWD
 export OODT_HOME=$IMAGECAT_HOME
-bin/imagecat-setup          # .venv (OCR, CLIP, Keras Lens) + Vue build
+bin/imagecat setup          # .venv (OCR, CLIP, Keras Lens) + Vue build
 ```
 
 `auto/install.sh` still does the same Maven package + unpack into `../deploy`. Prefer the commands above if you already have a live tree.
@@ -28,16 +28,16 @@ If DRAT (or anything else) already owns 9000/9001, set `FILEMGR_PORT` / `WORKFLO
 ## Start
 
 ```bash
-bin/oodt start
+bin/imagecat start
 ```
 
-That starts File Manager, Workflow Manager, Resource Manager, Tomcat 9, Solr 10 (own Jetty, not a war), and ImageSpace (FastAPI on **8090**, same idea as Solr — not a WAR).
+That starts File Manager, Workflow Manager, Resource Manager, Tomcat 9, Solr 10 (own Jetty, not a war), and ImageSpace (FastAPI on **8090**, same idea as Solr — not a WAR). `bin/oodt start` is the same launcher.
 
 - OPSUI: http://localhost:8080/opsui/
 - ImageSpace: http://127.0.0.1:8090/
 - Solr OCR: http://localhost:8983/solr/imagecat
 - Solr FM catalog: http://localhost:8983/solr/oodt-fm
 
-`bin/oodt stop` stops all of the above, including ImageSpace.
+`bin/imagecat stop` stops all of the above, including ImageSpace.
 
-Then see [How to Run](How-to-Run).
+Then see [How to Run](How-to-Run) (`imagecat index`) and [Re-running](Re-running) (`imagecat reset`).

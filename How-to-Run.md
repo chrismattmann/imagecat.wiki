@@ -29,7 +29,7 @@ $IMAGECAT_HOME/bin/imagecat status
 
 Solr counts, ImageSpace capabilities (search / similar / lens / fgbg / meta), and the current task.
 
-Do **not** `source bin/imagecatenv.sh` if `setenv.sh` already set the ports — the old helper used to force 9000/9001 and would talk to DRAT on a shared box.
+Do **not** `source bin/imagecatenv.sh` if `setenv.sh` already set the ports — the old helper used to force 9000/9001.
 
 ## Low-level (still there)
 

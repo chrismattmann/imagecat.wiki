@@ -19,7 +19,7 @@ This ImageSpace is new work inspired by NASA JPL's efforts on the DARPA MEMEX pr
 | Command | What it does |
 |---|---|
 | `imagecat setup` | Create `.venv` and build the ImageSpace UI |
-| `imagecat start` / `stop` | Start or stop this ImageCat (not DRAT) |
+| `imagecat start` / `stop` | Start or stop ImageCat |
 | `imagecat index <dir> [dir...]` | Copy JPGs (nested paths kept), then OCR, Jaccard, CLIP, fg/bg. **Adds**; does not reset |
 | `imagecat status` | Solr counts, capabilities, current task |
 | `imagecat reset [--yes] [--lenses]` | Empty the catalog and jobs. Staging stays. Lenses stay unless `--lenses` |

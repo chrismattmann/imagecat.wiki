@@ -21,7 +21,7 @@ bin/imagecat setup          # .venv (OCR, CLIP, Keras Lens) + Vue build
 
 Defaults (a dedicated box): File Manager **9000**, Workflow **9001**, Resource Manager **9002**, Tomcat **8080**, Solr **8983**, ImageSpace **8090**.
 
-If DRAT (or anything else) already owns 9000/9001, set `FILEMGR_PORT` / `WORKFLOW_PORT` / `RESMGR_PORT` in `bin/setenv.sh` before start. Git ImageCat stays on 9000.
+If something else already owns 9000/9001, set `FILEMGR_PORT` / `WORKFLOW_PORT` / `RESMGR_PORT` in `bin/setenv.sh` before start. Git ImageCat stays on 9000.
 
 `OODT_HOME` must be set to the unpack directory. PGE job dirs, the Lucene instance repo, and ImageSpace indexes are `$OODT_HOME/data/...`.
 

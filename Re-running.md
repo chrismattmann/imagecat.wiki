@@ -17,7 +17,7 @@ $IMAGECAT_HOME/bin/imagecat reset --yes --lenses
 
 Without `--yes` it asks `[yN]`. It refuses if IngestInPlace is still `PGE EXEC` — wait for ingest to finish, then reset.
 
-`imagecat start` / `stop` wrap `bin/oodt` for this tree only. They do not touch DRAT.
+`imagecat start` / `stop` wrap `bin/oodt` for this tree only.
 
 ## A different collection
 

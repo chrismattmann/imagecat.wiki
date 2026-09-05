@@ -15,7 +15,7 @@ $IMAGECAT_HOME/bin/imagecat index /path/to/molly /path/to/ice
 $IMAGECAT_HOME/bin/imagecat reset --yes --lenses
 ```
 
-Without `--yes` it asks `[yN]`. It refuses if IngestInPlace is still `PGE EXEC` — the workflow manager also refuses `--clearInstances` while something is executing. Do not invent pause / resume / stop; wait, then reset.
+Without `--yes` it asks `[yN]`. It refuses if IngestInPlace is still `PGE EXEC` — wait for ingest to finish, then reset.
 
 `imagecat start` / `stop` wrap `bin/oodt` for this tree only. They do not touch DRAT.
 

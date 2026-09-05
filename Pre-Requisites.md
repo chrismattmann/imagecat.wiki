@@ -18,8 +18,6 @@
 
 It also installs CLIP extras from `imagespace/requirements-embed.txt`, tries `rembg` + `onnxruntime` for fg/bg, and runs `npm ci && npm run build` in `imagespace/web`.
 
-Tesseract, Python 2.7, `xmlrpclib`, and `solrpy` are not used.
-
 ## Shell
 
 `/bin/bash` is enough. tcsh is not required.

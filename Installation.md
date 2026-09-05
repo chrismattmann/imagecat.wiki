@@ -40,4 +40,4 @@ That starts File Manager, Workflow Manager, Resource Manager, Tomcat 9, Solr 10 
 
 `bin/imagecat stop` stops all of the above, including ImageSpace.
 
-Then see [How to Run](How-to-Run) (`imagecat index`) and [Re-running](Re-running) (`imagecat reset`).
+Then see [How to Run](How-to-Run) (`imagecat index`), [Re-running](Re-running) (`imagecat reset`), and [Command line](Command-line) for every subcommand.

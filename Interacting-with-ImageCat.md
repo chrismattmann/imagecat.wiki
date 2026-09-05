@@ -1,4 +1,4 @@
-`bin/imagecat status` prints Solr counts, ImageSpace capabilities, and the current ingest task.
+`bin/imagecat status` prints Solr counts, ImageSpace capabilities, and the current ingest task. All subcommands: [Command line](Command-line).
 
 ## URLs
 

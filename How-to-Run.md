@@ -1,3 +1,5 @@
+`bin/imagecat` is the operator command. Every subcommand is on [Command line](Command-line). This page is the ingest.
+
 ## Point ImageCat at folders of JPGs
 
 ```bash

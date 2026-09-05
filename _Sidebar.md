@@ -10,6 +10,7 @@
 - [Pre-Requisites](Pre-Requisites)
 - [Installation](Installation)
 - [How to Run](How-to-Run)
+- [Command line](Command-line)
 - [Interacting with ImageCat](Interacting-with-ImageCat)
 - [Re-running](Re-running)
 
